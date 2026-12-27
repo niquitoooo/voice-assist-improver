@@ -72,7 +72,7 @@ def test_only_the_accents_that_speech_to_text_forgets_are_dropped():
 class Checker:
     """Stands in for the Anthropic client: answers the yes/no question."""
 
-    def __init__(self, answer="YES"):
+    def __init__(self, answer="It names the device.\n\nYES"):
         self.answer, self.calls, self.messages = answer, [], self
 
     async def create(self, **kwargs):
@@ -120,7 +120,7 @@ async def test_learns_once_and_can_be_forgotten_and_learned_again(home):
 
 async def test_not_learned_when_the_check_says_no_or_the_reply_is_a_question_or_ha_refuses(home):
     settings, store, ha = home
-    assert await Learner(settings, store, Checker("NO")).learn(1, "apagala", "Listo.", TOOLS) is None
+    assert await Learner(settings, store, Checker("YES, but it depends.\n\nNO")).learn(1, "apagala", "Listo.", TOOLS) is None
     checker = Checker()
     assert await Learner(settings, store, checker).learn(1, "el aire", "¿Lo prendo?", TOOLS) is None
     assert not checker.calls

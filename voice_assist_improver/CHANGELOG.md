@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1
+- `learn_instantly` now learns indirect phrases too ("I'm hot", "movie night"); the check was too strict.
+
 ## 0.3.0
 - New option `learn_instantly` (off by default): when the AI runs a command that worked, the phrase is saved right
   away as a sentence-triggered automation with the devices that really changed, so the next time it runs locally.
