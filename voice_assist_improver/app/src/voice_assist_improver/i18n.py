@@ -1,4 +1,4 @@
-"""User-facing strings. English is the default; pt-BR is the second supported language."""
+"""User-facing strings. English is the default; pt-BR and es are also supported."""
 from __future__ import annotations
 
 DEFAULT_LANGUAGE = "en"
@@ -21,16 +21,27 @@ MESSAGES: dict[str, dict[str, str]] = {
         "not_configured": "O Voice Assist Improver ainda não foi configurado. "
                           "Coloque sua chave de API nas opções do app.",
     },
+    "es": {
+        "backend_error": "Perdón, no pude comunicarme con el servicio de IA.",
+        "bad_request": "Perdón, no entendí.",
+        "refusal": "Perdón, no puedo ayudar con eso.",
+        "budget_reached": "Se alcanzó el presupuesto mensual de IA; por ahora no puedo usar el servicio.",
+        "too_many_steps": "Perdón, eso llevó demasiados pasos y no pude terminarlo.",
+        "not_configured": "Voice Assist Improver todavía no está configurado. "
+                          "Falta agregar la clave de API en las opciones de la app.",
+    },
 }
 
 SUPPORTED_LANGUAGES = tuple(MESSAGES)
 
 
 def normalize_language(language: str | None) -> str:
-    """Map things like 'pt', 'pt_BR', 'pt-br' to 'pt-BR'; anything unknown falls back to English."""
+    """Map 'pt', 'pt_BR'... to 'pt-BR' and 'es', 'es-AR'... to 'es'; anything else is English."""
     key = (language or "").strip().replace("_", "-").lower()
     if key.startswith("pt"):
         return "pt-BR"
+    if key.split("-")[0] == "es":
+        return "es"
     return DEFAULT_LANGUAGE
 
 

@@ -1,0 +1,34 @@
+configuration:
+  anthropic_api_key:
+    name: Clave de API de Anthropic
+    description: Se crea en la consola de Anthropic, preferiblemente en un espacio de trabajo propio con un límite de gasto bajo.
+  anthropic_workspace_id:
+    name: ID del espacio de trabajo de Anthropic
+    description: Solo hace falta si la clave de API no está asociada a un espacio de trabajo.
+  language:
+    name: Idioma
+    description: Idioma de las instrucciones de voz incluidas, los mensajes hablados y el panel.
+  model:
+    name: Modelo de voz
+    description: Cualquier ID de modelo que permita la clave de API (por ejemplo claude-haiku-5-5). Responde los pedidos que Assist no pudo resolver; los modelos chicos son más baratos y rápidos. El panel avisa si el ID no está disponible.
+  analysis_model:
+    name: Modelo de análisis
+    description: Cualquier ID de modelo que permita la clave de API. Se usa una vez por día para sugerir mejoras; un modelo más capaz da mejores sugerencias.
+  monthly_budget_usd:
+    name: Tope de gasto mensual (USD)
+    description: Cuando el gasto estimado llega a este valor, se deja de llamar al servicio de IA. 0 desactiva el tope.
+  web_search:
+    name: Búsqueda web
+    description: Permite que el modelo busque en internet. Viene desactivada.
+  voice_tool_denylist:
+    name: Herramientas bloqueadas
+    description: Herramientas de voz que nunca se le ofrecen al modelo. Se aceptan patrones como light__*.
+  retention_days:
+    name: Días que se guardan los pedidos
+    description: Lo que se dice se guarda localmente. Los pedidos más viejos se borran. El análisis solo necesita alrededor de una semana.
+  analysis_hour:
+    name: Hora del análisis diario
+    description: Hora local (0-23) del análisis diario. -1 lo desactiva.
+  voice_token:
+    name: Token de Home Assistant para voz (avanzado)
+    description: Opcional. Token de larga duración de un usuario sin permisos de administrador, para que las herramientas de voz tengan menos permisos que la app. Se puede dejar vacío.

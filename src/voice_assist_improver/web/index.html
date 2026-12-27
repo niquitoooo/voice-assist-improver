@@ -132,6 +132,29 @@ const STR = {
     recent: "Últimos pedidos", when: "Quando", said: "Disse", reply: "Resposta", tools: "Ferramentas", time: "Tempo", cost: "Custo",
     failed: "falhou", show: "Mostrar",
   },
+  es: {
+    sub: (s) => `Modelo ${s.model} · idioma ${s.language}`,
+    missingModel: (m, all) => `El modelo "${m.join('", "')}" no está disponible para tu clave de API. Modelos disponibles: ${all.join(", ") || "(ninguno)"}. Se cambia en las opciones de la app.`,
+    notConfigured: "Falta configurar: hay que agregar la clave de API en las opciones de la app (Ajustes → Aplicaciones → Voice Assist Improver → Configuración) y reiniciar la app.",
+    today: "Pedidos a la IA hoy", repeated: "De esos, frases repetidas", month: "Gasto del mes",
+    budget: (b) => b > 0 ? `de un tope de US$ ${b.toFixed(2)}` : "sin tope definido", todayCost: "Gasto de hoy",
+    daily: "Pedidos que necesitaron la IA, por día", new_: "frase nueva", rep: "frase repetida",
+    noData: "Todavía no hay datos. Acá van a aparecer las frases que Assist no pueda resolver.",
+    sug: "Sugerencias", noSug: "Todavía no hay sugerencias. El análisis corre una vez por día; también se puede hacer ahora.",
+    analyze: "Analizar ahora", analyzing: "Analizando…", lastRun: (r) => r ? `Último análisis: ${r}` : "Todavía sin análisis",
+    runStats: (r) => `${r.interactions} frases analizadas, ${r.created} nuevas, ${r.rejected} rechazadas`,
+    remove: "Borrar", removeConfirm: "¿Borrar este pedido del historial?",
+    evidence: (n) => `dicha ${n}×`, alias: "alias", tip: "consejo", automation: "automatización", scene: "escena",
+    whenYouSay: "Al decir", willDo: "Se va a crear",
+    planConfirm: (lines, sentences) => `¿Crear esto en Home Assistant?\n\nAl decir: ${sentences.join(" / ")}\n${lines.map((l) => "• " + l).join("\n")}\n\nDespués se puede deshacer.`,
+    apply: "Aplicar", applyConfirm: (a, e) => `¿Agregar el alias "${a}" a ${e}? El nombre original sigue funcionando y se puede deshacer.`,
+    undoConfirm: (what) => `¿Deshacer "${what}"? Se va a quitar lo que se agregó o creó.`,
+    done: "Marcar como hecho", verify: "Comprobar si está hecho", dismiss: "Descartar", never: "Nunca más", undo: "Deshacer",
+    verified: "verificado", doneTag: "hecho", dismissed: "descartada", neverTag: "bloqueada",
+    top: "Frases más repetidas (14 días)", phrase: "Frase", times: "Veces",
+    recent: "Últimos pedidos", when: "Cuándo", said: "Se dijo", reply: "Respuesta", tools: "Herramientas", time: "Tiempo", cost: "Costo",
+    failed: "falló", show: "Mostrar",
+  },
 };
 let T = STR.en, lang = "en", polling = null;
 
@@ -146,7 +169,7 @@ function el(tag, props = {}, ...kids) {
   return e;
 }
 const money = (v) => "$" + (v || 0).toFixed(v && v < 0.1 ? 4 : 2);
-const when = (ts) => new Date(ts * 1000).toLocaleString(lang === "pt-BR" ? "pt-BR" : undefined,
+const when = (ts) => new Date(ts * 1000).toLocaleString(lang === "en" ? undefined : lang,
   { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 async function api(path, method = "GET") {
@@ -257,7 +280,7 @@ async function refresh() {
   let sum, sugs;
   try { [sum, sugs] = await Promise.all([api("summary"), api("suggestions")]); }
   catch (e) { $("banner").replaceChildren(el("div", { class: "banner" }, e.message)); return; }
-  lang = sum.status.language === "pt-BR" ? "pt-BR" : "en"; T = STR[lang];
+  lang = STR[sum.status.language] ? sum.status.language : "en"; T = STR[lang];
   document.documentElement.lang = lang;
   $("h-daily").textContent = T.daily; $("h-sug").textContent = T.sug;
   $("h-top").textContent = T.top; $("h-recent").textContent = T.recent;

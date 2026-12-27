@@ -83,7 +83,7 @@ created. *Dismiss* hides a suggestion for a while; *Never again* hides it for go
 |---|---|---|
 | `anthropic_api_key` | | Your API key |
 | `anthropic_workspace_id` | | Only if your key is not tied to a workspace |
-| `language` | `en` | `en` or `pt-BR`: built-in prompt, spoken messages and panel |
+| `language` | `en` | `en`, `pt-BR` or `es`: built-in prompt, spoken messages and panel |
 | `model` | `claude-haiku-5-5` | Model for the voice answers. Any model ID your key can use |
 | `analysis_model` | `claude-sonnet-5-5` | Model for the daily analysis |
 | `monthly_budget_usd` | `5` | Estimated spend that stops AI calls for the month. `0` disables the cap |
@@ -118,7 +118,7 @@ a billing guarantee, so set a spending limit in the Anthropic Console as well.
 ## Limitations
 
 - One AI provider for now (the Anthropic API). The backend is an interface, so others can be added.
-- English and Brazilian Portuguese. Rule-based area aliases ("o pendente da sala") exist for Portuguese only.
+- English, Brazilian Portuguese and Spanish. Rule-based area aliases ("o pendente da sala") exist for Portuguese only.
 - It cannot fix speech recognition: if the transcription is wrong, the phrase is wrong. The panel shows what
   was heard so you can spot it.
 - Suggestions need repetition to be useful; with a few requests a day, expect few at first.

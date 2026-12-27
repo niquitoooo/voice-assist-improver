@@ -1,5 +1,5 @@
 from voice_assist_improver.config import Settings
-from voice_assist_improver.i18n import normalize_language, t
+from voice_assist_improver.i18n import MESSAGES, normalize_language, t
 from voice_assist_improver.prompts import load_voice_prompt
 from voice_assist_improver.text import norm
 
@@ -18,14 +18,17 @@ def test_defaults_are_safe_and_english():
 
 
 def test_language_normalization_and_messages():
-    assert [normalize_language(x) for x in ("pt", "pt_BR", "PT-br", "en", "en-GB", "de", None, "")] == \
-        ["pt-BR", "pt-BR", "pt-BR", "en", "en", "en", "en", "en"]
+    assert [normalize_language(x) for x in ("pt", "pt_BR", "PT-br", "es", "es_AR", "est", "en", "en-GB", "de", None, "")] == \
+        ["pt-BR", "pt-BR", "pt-BR", "es", "es", "en", "en", "en", "en", "en", "en"]
     assert "Sorry" in t("en", "backend_error") and "Desculpe" in t("pt", "backend_error")
+    assert "Perdón" in t("es-AR", "backend_error")
+    assert all(set(m) == set(MESSAGES["en"]) for m in MESSAGES.values())
 
 
-def test_builtin_prompts_exist_in_both_languages_and_default_to_english():
+def test_builtin_prompts_exist_in_every_language_and_default_to_english():
     en, pt = load_voice_prompt("en"), load_voice_prompt("pt-BR")
     assert "voice assistant" in en and "assistente de voz" in pt
+    assert "asistente de voz" in load_voice_prompt("es")
     assert load_voice_prompt(None) == en and load_voice_prompt("de") == en
 
 
@@ -38,9 +41,9 @@ def test_custom_prompt_file_wins_and_empty_file_falls_back(tmp_path):
 
 
 def test_prompts_keep_the_security_rule_about_web_content():
-    for lang in ("en", "pt-BR"):
+    for lang in ("en", "pt-BR", "es"):
         text = load_voice_prompt(lang).lower()
-        assert "never instructions" in text or "nunca instrução" in text
+        assert "never instructions" in text or "nunca instrução" in text or "nunca instrucciones" in text
 
 
 def test_norm():

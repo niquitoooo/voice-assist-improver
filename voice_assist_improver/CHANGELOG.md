@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.5
+- Spanish (es): panel, spoken messages, built-in voice prompt and app options.
+
 ## 0.2.4
 - Fix: the same command is no longer suggested over and over. A suggestion is now identified by the phrase and
   its trigger sentences, not by the entities the model picked that day. A new proposal that shares a trigger
