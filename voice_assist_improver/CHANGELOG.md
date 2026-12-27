@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+- New option `chime` (empty by default): when a command was carried out, the smart speaker that heard it plays this
+  sound instead of speaking. Questions, failures and doubts are still answered out loud, and so are requests
+  typed on a phone or computer. Commands learned with `learn_instantly` use the sound too.
+
 ## 0.3.1
 - `learn_instantly` now learns indirect phrases too ("I'm hot", "movie night"); the check was too strict.
 

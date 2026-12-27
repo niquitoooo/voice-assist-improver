@@ -9,6 +9,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "bad_request": "Sorry, I didn't catch that.",
         "refusal": "Sorry, I can't help with that one.",
         "learned_done": "Done.",
+        "not_confirmed": "I'm not sure all of that worked. Please check it.",
         "budget_reached": "The monthly AI budget has been reached, so I can't use the AI service right now.",
         "too_many_steps": "Sorry, that took too many steps and I gave up.",
         "not_configured": "Voice Assist Improver is not set up yet. Add your API key in the app settings.",
@@ -18,6 +19,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "bad_request": "Desculpe, não entendi.",
         "refusal": "Desculpe, não posso ajudar com isso.",
         "learned_done": "Pronto.",
+        "not_confirmed": "Não tenho certeza de que tudo funcionou. Confira, por favor.",
         "budget_reached": "O orçamento mensal de IA foi atingido; não posso usar o serviço de IA agora.",
         "too_many_steps": "Desculpe, isso exigiu passos demais e eu desisti.",
         "not_configured": "O Voice Assist Improver ainda não foi configurado. "
@@ -28,6 +30,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "bad_request": "Perdón, no entendí.",
         "refusal": "Perdón, no puedo ayudar con eso.",
         "learned_done": "Listo.",
+        "not_confirmed": "No estoy seguro de que haya salido todo bien. Fijate, por favor.",
         "budget_reached": "Se alcanzó el presupuesto mensual de IA; por ahora no puedo usar el servicio.",
         "too_many_steps": "Perdón, eso llevó demasiados pasos y no pude terminarlo.",
         "not_configured": "Voice Assist Improver todavía no está configurado. "

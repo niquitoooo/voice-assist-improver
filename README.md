@@ -92,6 +92,7 @@ created. *Dismiss* hides a suggestion for a while; *Never again* hides it for go
 | `retention_days` | `30` | How long recorded requests are kept |
 | `analysis_hour` | `4` | Local hour of the daily analysis (`-1` turns it off) |
 | `learn_instantly` | `false` | Save a command that worked right away, without asking, so the same phrase runs locally next time |
+| `chime` | (empty) | Media to play on the smart speaker, instead of a spoken "done", when a command was carried out |
 
 To change the voice prompt, put a `voice_prompt.md` in the app's config folder. Models are free text on purpose:
 a new model works the day it exists, and the panel warns you if the ID is not available to your key.

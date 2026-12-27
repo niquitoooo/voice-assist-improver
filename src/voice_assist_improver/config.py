@@ -98,6 +98,8 @@ class Settings:
     analysis_days: int = 7
     # Turn a command that worked into a local one right away, without asking. Off by default.
     learn_instantly: bool = False
+    # Media played on the speaker, instead of a spoken reply, when a command was carried out. Empty: speak.
+    chime: str = ""
 
     # --- Anthropic backend ---
     anthropic_api_key: str = field(default="", repr=False)
@@ -147,6 +149,7 @@ class Settings:
             analysis_hour=int(get("ANALYSIS_HOUR", str(d.analysis_hour))),
             analysis_days=int(get("ANALYSIS_DAYS", str(d.analysis_days))),
             learn_instantly=_bool(get("LEARN_INSTANTLY", str(d.learn_instantly))),
+            chime=get("CHIME", d.chime).strip(),
             backend=get("BACKEND", d.backend),
             models=_csv(get("MODELS", ",".join(d.models))),
             language=get("LANGUAGE", d.language),

@@ -29,6 +29,8 @@ MAX_SCENE_ENTITIES = 20
 MAX_SENTENCE_LENGTH = 80
 MAX_RESPONSE_LENGTH = 120
 ID_PREFIX = "vai_"
+# The media player of the device an assist_satellite belongs to, "" if there is none.
+PLAYER = "device_entities(device_id({satellite})) | select('match', 'media_player[.]') | first | default('')"
 
 HVAC_MODES = ("off", "heat", "cool", "auto", "heat_cool", "dry", "fan_only")
 
@@ -228,6 +230,10 @@ def plan_fingerprint_text(kind: str, plan: dict) -> str:
 # ---------- Home Assistant configuration ----------
 
 
+def play_data(sound: str) -> dict:
+    return {"media_content_id": sound, "media_content_type": "music", "announce": True}
+
+
 def automation_config(plan: dict, title: str, suggestion_id: int, scene_entity: str | None = None) -> dict:
     if scene_entity:
         actions: list[dict] = [{"action": "scene.turn_on", "target": {"entity_id": scene_entity}}]
@@ -240,6 +246,14 @@ def automation_config(plan: dict, title: str, suggestion_id: int, scene_entity: 
             actions.append(step)
     if plan.get("response"):
         actions.append({"set_conversation_response": plan["response"]})
+    if plan.get("chime"):
+        # heard by a smart speaker: the sound takes the place of the reply above
+        actions += [
+            {"variables": {"player": "{{ " + PLAYER.format(satellite="trigger.satellite_id or ''") + " }}"}},
+            {"if": [{"condition": "template", "value_template": "{{ player != '' }}"}],
+             "then": [{"action": "media_player.play_media", "target": {"entity_id": "{{ player }}"},
+                       "data": play_data(plan["chime"])},
+                      {"set_conversation_response": ""}]}]
     return {
         "alias": f"Voice Assist Improver: {title}"[:100],
         "description": f"Created by Voice Assist Improver (suggestion {suggestion_id}). Delete it to undo.",

@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 
+from . import chime
 from .analysis import Analyzer
 from .backends import Backend, ChatRequest, Done, TextDelta, ToolCall, ToolResult
 from .budget import Budget
@@ -125,6 +126,10 @@ def create_app(settings: Settings, backend: Backend, store: Store, budget: Budge
         raw_messages = body.get("messages") or []
         system = "\n".join(
             m["content"] for m in raw_messages if m.get("role") == "system" and m.get("content")) or None
+        if settings.chime:  # an earlier reply that was only the sound comes back blank
+            raw_messages = [{**m, "content": chime.DONE}
+                            if m.get("role") == "assistant" and not (m.get("content") or "").strip() else m
+                            for m in raw_messages]
         turns = [m for m in raw_messages
                  if m.get("role") in ("user", "assistant") and (m.get("content") or "").strip()]
         stream = body.get("stream", True)
@@ -145,6 +150,10 @@ def create_app(settings: Settings, backend: Backend, store: Store, budget: Budge
             error: str | None = None
             usage: dict | None = None
             finished = False
+            held = ""  # start of a reply that may turn out to be only the sound
+            player = await chime.find_player(settings) if settings.chime else None
+            if player:
+                req.system = f"{system}\n\n{chime.PROMPT}" if system else chime.PROMPT
             try:
                 if budget is not None and budget.exceeded():
                     error = "budget_exceeded"
@@ -156,9 +165,15 @@ def create_app(settings: Settings, backend: Backend, store: Store, budget: Budge
                     if isinstance(ev, TextDelta):
                         if first_ms is None:
                             first_ms = int((time.monotonic() - started) * 1000)
-                        parts.append(ev.text)
-                        yield ev.text
+                        held += ev.text
+                        if player and chime.may_be_done(held):
+                            continue
+                        player = None  # it is speaking: no sound
+                        parts.append(held)
+                        yield held
+                        held = ""
                     elif isinstance(ev, ToolCall):
+                        held = ""  # what counts is what it says after the last action
                         tools.append({"id": ev.id, "name": ev.name, "input": ev.input, "step": ev.step})
                     elif isinstance(ev, ToolResult):
                         for tool in tools:
@@ -168,6 +183,18 @@ def create_app(settings: Settings, backend: Backend, store: Store, budget: Budge
                     elif isinstance(ev, Done):
                         usage, finished = ev.usage, True
                         break
+                if chime.is_done(held):
+                    if not chime.carried_out(tools):
+                        held = t(settings.language, "not_confirmed")
+                    elif await chime.play(settings, player):
+                        parts.append(chime.DONE)
+                        held = ""
+                        yield " "  # nothing to say, but Home Assistant takes no reply at all as an error
+                    else:
+                        held = t(settings.language, "learned_done")
+                if held:
+                    parts.append(held)
+                    yield held
             except Exception as exc:  # fail soft: speak an apology instead of an HTTP error
                 error = f"{type(exc).__name__}: {exc}"
                 log.error("backend failed: %s", error)

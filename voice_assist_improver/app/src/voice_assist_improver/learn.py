@@ -158,7 +158,8 @@ class Learner:
         item = {"actions": actions_from_tools(tools, entities),
                 "response": t(self.s.language, "learned_done"),
                 "sentences": [without_acute(utterance)]}
-        plan = {**build_plan("automation", item, utterance, entities), "learned": True}
+        plan = {**build_plan("automation", item, utterance, entities), "learned": True,
+                "chime": self.s.chime}
         if self.budget is not None and self.budget.exceeded():
             raise NotLearnable("the monthly budget was reached")
         if not await self._always_the_same(interaction_id, utterance, reply, plan["plan"]):

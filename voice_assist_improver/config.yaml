@@ -1,5 +1,5 @@
 name: Voice Assist Improver
-version: "0.3.1"
+version: "0.4.0"
 slug: voice_assist_improver
 description: Makes Home Assistant's Assist need an LLM less and less
 url: https://github.com/fdaneluzzi/voice-assist-improver
@@ -27,6 +27,7 @@ options:
   retention_days: 30
   analysis_hour: 4
   learn_instantly: false
+  chime: ""
 schema:
   anthropic_api_key: password
   anthropic_workspace_id: str?
@@ -40,4 +41,5 @@ schema:
   retention_days: int(1,3650)
   analysis_hour: int(-1,23)
   learn_instantly: bool
+  chime: str?
   voice_token: password?

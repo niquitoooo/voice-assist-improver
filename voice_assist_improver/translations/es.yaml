@@ -32,6 +32,9 @@ configuration:
   learn_instantly:
     name: Aprender al instante
     description: Cuando la IA ejecuta una orden y sale bien, guarda la frase en el momento para que la próxima vez se resuelva localmente. No pide aprobación; cada frase aprendida se puede olvidar desde el panel.
+  chime:
+    name: Sonido en vez de confirmar hablando
+    description: 'Opcional. Sonido que se reproduce en el parlante cuando una orden salió bien, por ejemplo media-source://media_source/local/listo.wav. Las preguntas, los problemas y las dudas se siguen respondiendo en voz alta. Vacío: responde siempre hablando.'
   voice_token:
     name: Token de Home Assistant para voz (avanzado)
     description: Opcional. Token de larga duración de un usuario sin permisos de administrador, para que las herramientas de voz tengan menos permisos que la app. Se puede dejar vacío.
