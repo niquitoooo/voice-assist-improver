@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+- New option `learn_instantly` (off by default): when the AI runs a command that worked, the phrase is saved right
+  away as a sentence-triggered automation with the devices that really changed, so the next time it runs locally.
+  Questions, phrases that depend on the moment or the conversation, timers, garage doors and gates are not
+  learned. Each learned phrase shows in the panel with a *Forget* button.
+- Fix: created sentences no longer keep commas or question marks (Home Assistant refuses them) and keep `%`.
+- Commands can now set a light color and activate a scene.
+
 ## 0.2.5
 - Spanish (es): panel, spoken messages, built-in voice prompt and app options.
 

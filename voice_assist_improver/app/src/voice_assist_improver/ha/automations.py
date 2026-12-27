@@ -36,7 +36,7 @@ HVAC_MODES = ("off", "heat", "cool", "auto", "heat_cool", "dry", "fan_only")
 SERVICES: dict[str, dict[str, dict[str, tuple]]] = {
     "light": {
         "turn_on": {"brightness_pct": ("int", 0, 100), "color_temp_kelvin": ("int", 1500, 9000),
-                    "transition": ("int", 0, 300)},
+                    "color_name": ("word",), "transition": ("int", 0, 300)},
         "turn_off": {"transition": ("int", 0, 300)},
         "toggle": {},
     },
@@ -51,6 +51,7 @@ SERVICES: dict[str, dict[str, dict[str, tuple]]] = {
     "media_player": {"turn_on": {}, "turn_off": {}, "media_play": {}, "media_pause": {}, "media_stop": {},
                      "volume_set": {"volume_level": ("float", 0, 1)}},
     "valve": {"open_valve": {}, "close_valve": {}},
+    "scene": {"turn_on": {}},
 }
 
 # Scene entity states: domain -> (allowed states, allowed attributes). Brightness is given as a percentage.
@@ -72,7 +73,8 @@ def describe_services() -> str:
     return "; ".join(parts)
 
 
-SENTENCE_CHARS = re.compile(r"[^\w\s,'’\-.?!]", re.UNICODE)
+# Home Assistant refuses trigger sentences with punctuation, except inside a number ("21.5") or as in "30%".
+SENTENCE_CHARS = re.compile(r"(?<!\d)[.,]|[.,](?!\d)|[^\w\s%'.,]", re.UNICODE)
 
 
 class PlanError(Exception):
@@ -104,13 +106,17 @@ def _check_data(spec: dict[str, tuple], data: Any, where: str) -> dict:
             if value not in rest[0]:
                 raise PlanError(f"{where}: '{key}' must be one of {', '.join(rest[0])}")
             clean[key] = value
+        elif kind == "word":
+            if not isinstance(value, str) or not re.fullmatch(r"[a-z]{3,30}", value):
+                raise PlanError(f"{where}: '{key}' must be one plain word")
+            clean[key] = value
         else:
             clean[key] = _number(value, kind, rest[0], rest[1], f"{where}: {key}")
     return clean
 
 
 def clean_sentence(text: str) -> str:
-    """A plain trigger sentence: letters, digits, spaces and light punctuation only (no wildcards)."""
+    """A plain trigger sentence: letters, digits and spaces only (no punctuation, no wildcards)."""
     cleaned = " ".join(SENTENCE_CHARS.sub(" ", str(text)).split()).strip(" ,.?!-")
     if not norm(cleaned) or len(cleaned) > MAX_SENTENCE_LENGTH:
         raise PlanError(f"unusable sentence {text!r}")
@@ -125,7 +131,8 @@ def clean_sentences(user_phrase: str, extra: Any) -> list[str]:
             sentence = clean_sentence(item)
         except PlanError:
             continue
-        if norm(sentence) not in {norm(s) for s in out}:
+        # accents count: Home Assistant does not match "prende" with "prendé"
+        if sentence.casefold() not in {s.casefold() for s in out}:
             out.append(sentence)
     return out
 

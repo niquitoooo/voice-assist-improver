@@ -111,7 +111,7 @@ class AnthropicBackend:
         ends_clean = True
 
         async with asyncio.timeout(self.s.request_timeout):
-            for _ in range(self.s.max_tool_iterations):
+            for step in range(self.s.max_tool_iterations):
                 kwargs = self.request_kwargs(model, system, messages, tools)
                 new_block = False
                 async with self._api(self.client, kwargs).stream(**kwargs) as stream:
@@ -145,7 +145,7 @@ class AnthropicBackend:
                 results = []
                 for block in tool_uses:
                     arguments = dict(block.input) if isinstance(block.input, dict) else {}
-                    yield ToolCall(block.name, arguments, block.id)
+                    yield ToolCall(block.name, arguments, block.id, step)
                     text, is_error = await self.registry.execute(block.name, arguments)
                     yield ToolResult(block.id, text, is_error)
                     results.append({"type": "tool_result", "tool_use_id": block.id, "content": text,

@@ -104,7 +104,7 @@ const STR = {
     apply: "Do it for me", applyConfirm: (a, e) => `Add the alias "${a}" to ${e}? The original name keeps working, and you can undo it.`,
     undoConfirm: (what) => `Undo "${what}"? What was added or created is removed again.`,
     done: "Mark as done", verify: "Check it was done", dismiss: "Dismiss", never: "Never again", undo: "Undo",
-    verified: "verified", doneTag: "done", dismissed: "dismissed", neverTag: "blocked",
+    verified: "verified", doneTag: "done", dismissed: "dismissed", neverTag: "blocked", learned: "learned", forget: "Forget", forgetConfirm: (p) => `Forget "${p}"? The next time, the AI will answer it again.`,
     top: "Most repeated phrases (14 days)", phrase: "Phrase", times: "Times",
     recent: "Latest requests", when: "When", said: "Said", reply: "Reply", tools: "Tools", time: "Time", cost: "Cost",
     failed: "failed", show: "Show",
@@ -127,7 +127,7 @@ const STR = {
     apply: "Faça por mim", applyConfirm: (a, e) => `Adicionar o apelido "${a}" em ${e}? O nome original continua funcionando e dá para desfazer.`,
     undoConfirm: (what) => `Desfazer "${what}"? O que foi adicionado ou criado será removido.`,
     done: "Marcar como feito", verify: "Conferir se foi feito", dismiss: "Dispensar", never: "Nunca mais", undo: "Desfazer",
-    verified: "verificado", doneTag: "feito", dismissed: "dispensada", neverTag: "bloqueada",
+    verified: "verificado", doneTag: "feito", dismissed: "dispensada", neverTag: "bloqueada", learned: "aprendida", forget: "Esquecer", forgetConfirm: (p) => `Esquecer "${p}"? Da próxima vez, a IA responde de novo.`,
     top: "Frases mais repetidas (14 dias)", phrase: "Frase", times: "Vezes",
     recent: "Últimos pedidos", when: "Quando", said: "Disse", reply: "Resposta", tools: "Ferramentas", time: "Tempo", cost: "Custo",
     failed: "falhou", show: "Mostrar",
@@ -150,7 +150,7 @@ const STR = {
     apply: "Aplicar", applyConfirm: (a, e) => `¿Agregar el alias "${a}" a ${e}? El nombre original sigue funcionando y se puede deshacer.`,
     undoConfirm: (what) => `¿Deshacer "${what}"? Se va a quitar lo que se agregó o creó.`,
     done: "Marcar como hecho", verify: "Comprobar si está hecho", dismiss: "Descartar", never: "Nunca más", undo: "Deshacer",
-    verified: "verificado", doneTag: "hecho", dismissed: "descartada", neverTag: "bloqueada",
+    verified: "verificado", doneTag: "hecho", dismissed: "descartada", neverTag: "bloqueada", learned: "aprendida", forget: "Olvidar", forgetConfirm: (p) => `¿Olvidar "${p}"? La próxima vez la vuelve a resolver la IA.`,
     top: "Frases más repetidas (14 días)", phrase: "Frase", times: "Veces",
     recent: "Últimos pedidos", when: "Cuándo", said: "Se dijo", reply: "Respuesta", tools: "Herramientas", time: "Tiempo", cost: "Costo",
     failed: "falló", show: "Mostrar",
@@ -225,7 +225,7 @@ function renderSuggestions(list, analysis) {
   for (const s of visible) {
     const tags = el("div", {},
       el("span", { class: "tag" }, T[s.kind] || s.kind),
-      el("span", { class: "tag" }, T.evidence(s.evidence)),
+      s.learned ? el("span", { class: "tag ok" }, T.learned) : el("span", { class: "tag" }, T.evidence(s.evidence)),
       s.status === "done" ? el("span", { class: "tag ok" }, T.doneTag + (s.verified ? " · " + T.verified : "")) : "");
     const buttons = el("div", {});
     const isAlias = s.kind === "alias";
@@ -239,7 +239,7 @@ function renderSuggestions(list, analysis) {
       buttons.append(el("button", { onclick: () => setStatus(s.id, "dismissed") }, T.dismiss),
         el("button", { onclick: () => setStatus(s.id, "never") }, T.never));
     } else if (s.applied) {
-      buttons.append(el("button", { onclick: () => act(`suggestions/${s.id}/undo`, T.undoConfirm(s.alias || s.title)) }, T.undo));
+      buttons.append(el("button", { onclick: () => act(`suggestions/${s.id}/undo`, s.learned ? T.forgetConfirm(s.phrase) : T.undoConfirm(s.alias || s.title)) }, s.learned ? T.forget : T.undo));
     }
     box.append(el("div", { class: "sug" }, tags, el("div", { class: "t" }, s.title),
       el("div", { class: "d" }, s.detail || (isAlias ? `${s.alias} → ${s.entity_id}` : "")),

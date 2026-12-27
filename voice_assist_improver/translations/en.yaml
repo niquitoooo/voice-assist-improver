@@ -29,6 +29,9 @@ configuration:
   analysis_hour:
     name: Daily analysis hour
     description: Local hour (0-23) of the daily analysis. -1 turns the schedule off.
+  learn_instantly:
+    name: Learn instantly
+    description: When the AI runs a command that worked, save the phrase right away so the next time it runs locally. No approval is asked; each learned phrase can be forgotten in the panel.
   voice_token:
     name: Home Assistant token for voice (advanced)
     description: Optional. A long-lived token of a non-admin user, so voice tools run with fewer privileges than the app's own access. Leave it out unless you want that.

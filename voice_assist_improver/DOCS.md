@@ -50,6 +50,14 @@ entities must be exposed to Assist and allowed by the policy below, services com
 range-checked values, sentences are plain words, and nothing from a template is ever written. You always see
 the plan and confirm it first.
 
+## Learn instantly
+
+With `learn_instantly` on, a command the AI ran successfully is saved at once, without the confirmation
+described above: the phrase becomes a sentence-triggered automation that repeats the same actions on the devices
+Home Assistant said it changed. The AI model is asked once whether the phrase always means those actions; if
+not (questions, "a bit more", "turn it off", "in ten minutes"), nothing is saved. Garage doors, gates and doors
+are never learned. The actions are fixed: if a learned phrase does the wrong thing, press *Forget* in the panel.
+
 ## What the assistant may control
 
 Voice control is decided in Home Assistant, not here. An entity that is **not exposed to Assist** does not exist

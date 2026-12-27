@@ -22,6 +22,7 @@ from .backends import Backend, ChatRequest, Done, TextDelta, ToolCall, ToolResul
 from .budget import Budget
 from .config import Settings
 from .i18n import t
+from .learn import Learner
 from .memory import LOOKBACK_SECONDS, attach_tool_traces, index_interactions
 from .models import ModelCatalog
 from .store import Store
@@ -48,8 +49,10 @@ def _history_entry(message: dict) -> dict:
 
 
 def create_app(settings: Settings, backend: Backend, store: Store, budget: Budget | None = None,
-               analyzer: Analyzer | None = None, catalog: ModelCatalog | None = None) -> FastAPI:
+               analyzer: Analyzer | None = None, catalog: ModelCatalog | None = None,
+               learner: Learner | None = None) -> FastAPI:
     networks = [ipaddress.ip_network(n, strict=False) for n in settings.allowed_networks]
+    learning: set[asyncio.Task] = set()  # keep references so running tasks are not garbage collected
     ui_networks = [ipaddress.ip_network(n, strict=False) for n in settings.ui_networks]
 
     @asynccontextmanager
@@ -141,6 +144,7 @@ def create_app(settings: Settings, backend: Backend, store: Store, budget: Budge
             first_ms: int | None = None
             error: str | None = None
             usage: dict | None = None
+            finished = False
             try:
                 if budget is not None and budget.exceeded():
                     error = "budget_exceeded"
@@ -155,14 +159,14 @@ def create_app(settings: Settings, backend: Backend, store: Store, budget: Budge
                         parts.append(ev.text)
                         yield ev.text
                     elif isinstance(ev, ToolCall):
-                        tools.append({"id": ev.id, "name": ev.name, "input": ev.input})
+                        tools.append({"id": ev.id, "name": ev.name, "input": ev.input, "step": ev.step})
                     elif isinstance(ev, ToolResult):
                         for tool in tools:
                             if ev.id and tool.get("id") == ev.id:
                                 tool["result"] = ev.output[:MAX_RECORDED_RESULT]
                                 tool["is_error"] = ev.is_error
                     elif isinstance(ev, Done):
-                        usage = ev.usage
+                        usage, finished = ev.usage, True
                         break
             except Exception as exc:  # fail soft: speak an apology instead of an HTTP error
                 error = f"{type(exc).__name__}: {exc}"
@@ -174,12 +178,17 @@ def create_app(settings: Settings, backend: Backend, store: Store, budget: Budge
             finally:
                 try:
                     last_user = next((m["content"] for m in reversed(turns) if m["role"] == "user"), "")
-                    store.add_interaction(
+                    interaction_id = store.add_interaction(
                         utterance=last_user.strip(), reply="".join(parts), client=caller,
                         model=(usage or {}).get("model", model),
                         backend=backend.name, tools=tools,
                         latency_ms=int((time.monotonic() - started) * 1000),
                         first_text_ms=first_ms, error=error, usage=usage, history=history)
+                    if learner is not None and tools and finished and error is None:
+                        task = asyncio.create_task(
+                            learner.learn(interaction_id, last_user.strip(), "".join(parts), tools))
+                        learning.add(task)
+                        task.add_done_callback(learning.discard)
                 except Exception:  # recording must never break the voice path
                     log.exception("could not record the interaction")
 

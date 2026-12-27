@@ -20,6 +20,7 @@ class ToolCall:
     name: str
     input: dict = field(default_factory=dict)
     id: str = ""
+    step: int = 0  # calls the model made together share a step
 
 
 @dataclass

@@ -38,6 +38,7 @@ def _public_suggestion(s: dict) -> dict:
     plan = s.get("payload") or {}
     out["plan"] = plan.get("plan", [])  # human-readable lines of what "Do it for me" would create
     out["sentences"] = plan.get("sentences", [])
+    out["learned"] = bool(plan.get("learned"))
     out["applied"] = bool(s.get("applied")) or (s["kind"] == "alias" and s["status"] == "done"
                                                  and bool(s["verified"]))
     return out
@@ -158,6 +159,9 @@ def build_router(settings: Settings, store: Store, backend: Any, analyzer: Analy
                 message = await remove_alias(settings, s["entity_id"], s["alias"])
             elif s["applied"]:
                 await undo_plan(settings, s["applied"])
+                if (s["payload"] or {}).get("learned"):  # forget it, so the phrase can be learned again
+                    store.delete_suggestion(suggestion_id)
+                    return {"ok": True, "message": "forgotten"}
                 store.set_suggestion_applied(suggestion_id, None)
                 message = "removed"
             else:

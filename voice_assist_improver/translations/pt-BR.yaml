@@ -29,6 +29,9 @@ configuration:
   analysis_hour:
     name: Hora da análise diária
     description: Hora local (0-23) da análise diária. -1 desliga o agendamento.
+  learn_instantly:
+    name: Aprender na hora
+    description: Quando a IA executa um comando que deu certo, guarda a frase na hora para que da próxima vez rode localmente. Não pede aprovação; cada frase aprendida pode ser esquecida no painel.
   voice_token:
     name: Token do Home Assistant para voz (avançado)
     description: Opcional. Token de longa duração de um usuário sem administrador, para as ferramentas de voz rodarem com menos privilégios que o acesso próprio do app. Deixe de fora, a menos que queira isso.

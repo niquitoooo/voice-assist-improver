@@ -157,6 +157,12 @@ class Store:
             out.append(d)
         return out
 
+    def add_cost(self, interaction_id: int, cost_usd: float) -> None:
+        with self._lock:
+            self._db.execute("UPDATE interactions SET cost_usd = COALESCE(cost_usd, 0) + ? WHERE id = ?",
+                             (cost_usd, interaction_id))
+            self._db.commit()
+
     def cost_since(self, since_ts: float) -> float:
         """Estimated spend since a moment: voice interactions plus the scheduled analysis."""
         with self._lock:
@@ -255,9 +261,10 @@ class Store:
     def add_suggestion(self, *, fingerprint: str, kind: str, title: str, detail: str = "",
                        entity_id: str | None = None, alias: str | None = None, phrase: str = "",
                        evidence: int = 0, payload: dict | None = None,
-                       now: float | None = None) -> int | None:
+                       now: float | None = None, replace_new: bool = False) -> int | None:
         """Store a new suggestion. Returns its id, or None when it must not be shown again: it already
-        exists (new/done), was blocked ("never"), or was dismissed less than DISMISS_QUIET_DAYS ago."""
+        exists (new/done), was blocked ("never"), or was dismissed less than DISMISS_QUIET_DAYS ago.
+        With `replace_new`, one still waiting for the user is overwritten instead."""
         now = now if now is not None else time.time()
         with self._lock:
             row = self._db.execute(
@@ -267,12 +274,13 @@ class Store:
                 row = self._same_command(sentence_keys(payload))
             if row is not None:
                 quiet_until = row["updated"] + DISMISS_QUIET_DAYS * 86400
-                if not (row["status"] == "dismissed" and now >= quiet_until):
+                if not ((row["status"] == "dismissed" and now >= quiet_until)
+                        or (replace_new and row["status"] == "new")):
                     return None
                 self._db.execute(
-                    "UPDATE suggestions SET status='new', title=?, detail=?, phrase=?, evidence=?, payload=?,"
-                    " updated=? WHERE id = ?",
-                    (title, detail, phrase, evidence, json.dumps(payload) if payload else None, now,
+                    "UPDATE suggestions SET status='new', kind=?, title=?, detail=?, phrase=?, evidence=?,"
+                    " payload=?, updated=? WHERE id = ?",
+                    (kind, title, detail, phrase, evidence, json.dumps(payload) if payload else None, now,
                      row["id"]))
                 self._db.commit()
                 return int(row["id"])
@@ -364,6 +372,11 @@ class Store:
                 (status, int(verified), now if now is not None else time.time(), suggestion_id))
             self._db.commit()
             return cur.rowcount > 0
+
+    def delete_suggestion(self, suggestion_id: int) -> None:
+        with self._lock:
+            self._db.execute("DELETE FROM suggestions WHERE id = ?", (suggestion_id,))
+            self._db.commit()
 
     # ----- analysis runs -----
 
